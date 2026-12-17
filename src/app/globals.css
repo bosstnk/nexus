@@ -95,7 +95,7 @@
 
   /* ── Lines ──────────────────────────────────────────────── */
   --color-line: color-mix(in oklab, var(--color-neutral-900) 12%, transparent);
-  --color-line-strong: var(--color-neutral-400);
+  --color-line-strong: var(--color-neutral-500);
 
   /* ── Text ───────────────────────────────────────────────── */
   --color-foreground: var(--color-neutral-900);
