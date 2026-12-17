@@ -7,8 +7,8 @@ import Input from "@/components/ui/Input";
 export default function LoginForm() {
   const [state, formAction, pending] = useActionState(login, null);
   return (
-    <form action={formAction} className="flex w-80 flex-col gap-4">
-      <label className="flex flex-col gap-1">
+    <form action={formAction} className="mt-6 flex flex-col gap-4">
+      <label className="flex flex-col gap-1 text-body-2 text-foreground-secondary">
         อีเมล
         <Input
           name="email"
@@ -18,7 +18,7 @@ export default function LoginForm() {
           defaultValue={state?.email}
         />
       </label>
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1 text-body-2 text-foreground-secondary">
         รหัสผ่าน
         <Input
           name="password"
@@ -27,7 +27,11 @@ export default function LoginForm() {
           autoComplete="current-password"
         />
       </label>
-      {state && <p role="alert">{state.error}</p>}
+      {state && (
+        <p role="alert" className="rounded-lg bg-danger-light px-3 py-2 text-body-2 text-danger-dark">
+          {state.error}
+        </p>
+      )}
       <Button type="submit" disabled={pending}>
         {pending ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
       </Button>
