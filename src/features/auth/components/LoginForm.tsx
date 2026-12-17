@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import login from "../actions";
+import Button from "@/components/ui/Button";
 
 export default function LoginForm() {
   const [state, formAction, pending] = useActionState(login, null);
@@ -28,13 +29,12 @@ export default function LoginForm() {
         />
       </label>
       {state && <p role="alert">{state.error}</p>}
-      <button
+      <Button
         type="submit"
-        className="rounded border px-3 py-2"
         disabled={pending}
       >
         {pending ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
-      </button>
+      </Button>
     </form>
   );
 }
