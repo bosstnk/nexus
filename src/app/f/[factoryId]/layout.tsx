@@ -1,0 +1,31 @@
+import { notFound } from "next/navigation";
+import Sidebar from "@/components/layout/Sidebar";
+import { getUserName } from "@/features/auth/queries";
+import { getMembership } from "@/features/factories/queries";
+
+export default async function FactoryLayout({
+  children,
+  params,
+}: LayoutProps<"/f/[factoryId]">) {
+  const { factoryId } = await params;
+  const membership = await getMembership(factoryId);
+  if (!membership) notFound();
+
+  const userName = await getUserName();
+
+  return (
+    <div className="flex flex-1 flex-col md:flex-row">
+      <Sidebar
+        factoryId={factoryId}
+        userName={userName}
+        role={membership.role}
+      />
+      <div className="min-w-0 flex-1">
+        <header className="border-b border-line bg-surface px-6 py-4">
+          <p className="text-body-1 font-medium">{membership.factories.name}</p>
+        </header>
+        <main className="p-6">{children}</main>
+      </div>
+    </div>
+  );
+}
