@@ -9,6 +9,9 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(24);
 
+-- ล้างรายงานจาก seed ก่อน เทสต์ข้างล่างนับแถวจากที่ตัวเองใส่
+delete from electricity_reports;
+
 -- ทำตัวเหมือน PostgREST: สลับเป็น role ของคนที่ login แล้ว และบอกว่าเป็นใครผ่าน JWT claims
 set local role authenticated;
 
