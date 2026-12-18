@@ -1,4 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
+import type { Enums } from "@/lib/supabase/database.types";
+
+export type FactoryRole = Enums<"factory_role">;
 
 export async function getMembership(factoryId: string) {
   const supabase = await createClient();
