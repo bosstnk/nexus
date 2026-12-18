@@ -12,3 +12,16 @@ export async function getMembership(factoryId: string) {
   if (error) throw error;
   return data;
 }
+
+export async function getFirstFactoryId() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("factories")
+    .select("id")
+    .order("name")
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data?.id;
+}
