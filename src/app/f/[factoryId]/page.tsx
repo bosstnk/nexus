@@ -1,3 +1,5 @@
+import { greetingFor } from "@/lib/greeting";
+
 export default function FactoryHomePage() {
-    return <p>หน้าแรกของโรงงาน</p>;
-  }
+  return <h1 className="text-headline-4">{greetingFor(new Date())}</h1>;
+}
