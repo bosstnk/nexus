@@ -7,7 +7,7 @@
 --   โรงงาน A aaaa...   โรงงาน B bbbb...
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(31);
 
 -- ล้างรายงานจาก seed ก่อน เทสต์ข้างล่างนับแถวจากที่ตัวเองใส่
 delete from electricity_reports;
@@ -19,33 +19,38 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub": "33333333-3333-3333-3333-333333333333"}';
 select throws_ok(
   $$ insert into electricity_reports (factory_id, month, consumption_kwh, cost)
-     values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2027-01-01', 48200, 192800) $$,
+     values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2026-01-01', 48200, 192800) $$,
   '42501', null, 'viewer บันทึกรายงานไม่ได้');
 
 set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222"}';
 select lives_ok(
   $$ insert into electricity_reports (factory_id, month, consumption_kwh, cost)
-     values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2027-01-01', 48200, 192800) $$,
+     values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2026-01-01', 48200, 192800) $$,
   'member บันทึกรายงานได้');
 
 select throws_ok(
   $$ insert into electricity_reports (factory_id, month, consumption_kwh, cost)
-     values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2027-01-01', 1, 1) $$,
+     values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2026-01-01', 1, 1) $$,
   '23505', null, 'บันทึกเดือนเดิมซ้ำไม่ได้');
 
 select throws_ok(
   $$ insert into electricity_reports (factory_id, month, consumption_kwh, cost)
-     values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2027-02-15', 1, 1) $$,
+     values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2026-02-15', 1, 1) $$,
   '23514', null, 'month ต้องเป็นวันที่ 1');
 
 select throws_ok(
+  $$ insert into electricity_reports (factory_id, month, consumption_kwh, cost)
+     values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', (date_trunc('month', now() at time zone 'Asia/Bangkok') + interval '1 month')::date, 1, 1) $$,
+  '23514', null, 'บันทึกเดือนในอนาคตไม่ได้');
+
+select throws_ok(
   $$ insert into electricity_reports (factory_id, month, consumption_kwh)
-     values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2027-02-01', 1) $$,
+     values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2026-02-01', 1) $$,
   '23502', null, 'ต้องใส่ cost');
 
 select throws_ok(
   $$ insert into electricity_reports (factory_id, month, consumption_kwh, cost, created_at)
-     values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2027-02-01', 1, 1, now() + interval '1 year') $$,
+     values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2026-02-01', 1, 1, now() + interval '1 year') $$,
   '42501', null, 'ส่ง created_at มาเองไม่ได้ จึงหนีกฎ 24 ชม. ไม่ได้');
 
 -- ── แก้ภายใน 24 ชม. ───────────────────────────────────────────
@@ -55,27 +60,31 @@ select is(count(*)::int, 1, 'member แก้รายงานที่เพ�
 select is((select can_edit(r) from electricity_reports r), true, 'can_edit ของ member เป็น true ก่อนครบ 24 ชม.');
 
 -- ── ย้ายเดือน ──────────────────────────────────────────────────
-with changed as (update electricity_reports set month = '2027-02-01' returning 1)
+with changed as (update electricity_reports set month = '2026-02-01' returning 1)
 select is(count(*)::int, 1, 'member ย้ายรายงานไปเดือนที่ว่างได้') from changed;
 
 select throws_ok(
-  $$ update electricity_reports set month = '2027-02-15' $$,
+  $$ update electricity_reports set month = '2026-02-15' $$,
   '23514', null, 'ย้ายไปวันที่ไม่ใช่วันที่ 1 ไม่ได้');
 
-insert into electricity_reports (factory_id, month, consumption_kwh, cost)
-values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2027-03-01', 1, 1);
 select throws_ok(
-  $$ update electricity_reports set month = '2027-03-01' where month = '2027-02-01' $$,
+  $$ update electricity_reports set month = (date_trunc('month', now() at time zone 'Asia/Bangkok') + interval '1 month')::date $$,
+  '23514', null, 'ย้ายไปเดือนในอนาคตไม่ได้');
+
+insert into electricity_reports (factory_id, month, consumption_kwh, cost)
+values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2026-03-01', 1, 1);
+select throws_ok(
+  $$ update electricity_reports set month = '2026-03-01' where month = '2026-02-01' $$,
   '23505', null, 'ย้ายไปเดือนที่มีรายงานอยู่แล้วไม่ได้');
 -- เทสต์ข้างล่างต้องเหลือรายงานแถวเดียว
-delete from electricity_reports where month = '2027-03-01';
+delete from electricity_reports where month = '2026-03-01';
 
 -- ── ย้อนเวลาบันทึกไป 25 ชม. ───────────────────────────────────
 reset role;
 update electricity_reports set created_at = now() - interval '25 hours';
 -- รายงานของโรงงาน B ไว้ตรวจว่า admin ของ A ลบรายงานของ B ไม่ได้
 insert into electricity_reports (factory_id, month, consumption_kwh, cost, created_by)
-values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '2027-01-01', 1, 1, '11111111-1111-1111-1111-111111111111');
+values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '2026-01-01', 1, 1, '11111111-1111-1111-1111-111111111111');
 set local role authenticated;
 
 with changed as (update electricity_reports set consumption_kwh = 1 returning 1)
@@ -114,7 +123,7 @@ select is((select count(*)::int from factory_members), 1, 'member เห็น�
 set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111"}';
 select throws_ok(
   $$ insert into electricity_reports (factory_id, month, consumption_kwh, cost)
-     values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '2027-01-01', 1, 1) $$,
+     values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '2026-01-01', 1, 1) $$,
   '42501', null, 'admin ของโรงงาน A บันทึกในโรงงาน B ที่ตัวเองเป็นแค่ viewer ไม่ได้');
 
 with removed as (delete from electricity_reports where factory_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb' returning 1)
