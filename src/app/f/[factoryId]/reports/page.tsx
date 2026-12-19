@@ -21,7 +21,7 @@ export default async function ReportsPage({
           </Link>
         )}
       </div>
-      <ReportTable reports={reports} />
+      <ReportTable factoryId={factoryId} reports={reports} />
     </div>
   );
 }

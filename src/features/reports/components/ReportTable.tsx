@@ -1,11 +1,14 @@
+import Link from "next/link";
 import { formatMonth } from "@/lib/month";
 
 type ReportTableProps = {
+  factoryId: string;
   reports: {
     id: string;
     month: string;
     consumption_kwh: number;
     cost: number;
+    can_edit: boolean | null;
   }[];
 };
 
@@ -14,7 +17,7 @@ const bahtFormat = new Intl.NumberFormat("th-TH", {
   maximumFractionDigits: 2,
 });
 
-export default function ReportTable({ reports }: ReportTableProps) {
+export default function ReportTable({ factoryId, reports }: ReportTableProps) {
   if (reports.length === 0) {
     return (
       <p className="text-body-1 text-foreground-secondary">ยังไม่มีรายงานค่าไฟ</p>
@@ -31,6 +34,9 @@ export default function ReportTable({ reports }: ReportTableProps) {
               ปริมาณไฟฟ้า (kWh)
             </th>
             <th className="px-4 py-3 text-right font-medium">ค่าไฟ (บาท)</th>
+            <th className="px-4 py-3">
+              <span className="sr-only">จัดการ</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -42,6 +48,17 @@ export default function ReportTable({ reports }: ReportTableProps) {
               </td>
               <td className="px-4 py-3 text-right font-mono">
                 {bahtFormat.format(report.cost)}
+              </td>
+              <td className="px-4 py-3 text-right">
+                {report.can_edit && (
+                  <Link
+                    href={`/f/${factoryId}/reports/${report.id}/edit`}
+                    aria-label={`แก้ไขรายงาน ${formatMonth(report.month)}`}
+                    className="font-medium text-primary hover:underline"
+                  >
+                    แก้ไข
+                  </Link>
+                )}
               </td>
             </tr>
           ))}
