@@ -28,3 +28,15 @@ export async function getFirstFactoryId() {
   if (error) throw error;
   return data?.id;
 }
+
+export async function canWrite(factoryId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("factories")
+    .select("can_write")
+    .eq("id", factoryId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data?.can_write ?? false;
+}
