@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatMonth } from "@/lib/month";
+import DeleteReportButton from "./DeleteReportButton";
 
 type ReportTableProps = {
   factoryId: string;
@@ -49,15 +50,21 @@ export default function ReportTable({ factoryId, reports }: ReportTableProps) {
               <td className="px-4 py-3 text-right font-mono">
                 {bahtFormat.format(report.cost)}
               </td>
-              <td className="px-4 py-3 text-right">
+              <td className="px-4 py-3">
                 {report.can_edit && (
-                  <Link
-                    href={`/f/${factoryId}/reports/${report.id}/edit`}
-                    aria-label={`แก้ไขรายงาน ${formatMonth(report.month)}`}
-                    className="font-medium text-primary hover:underline"
-                  >
-                    แก้ไข
-                  </Link>
+                  <div className="flex justify-end gap-4">
+                    <Link
+                      href={`/f/${factoryId}/reports/${report.id}/edit`}
+                      aria-label={`แก้ไขรายงาน ${formatMonth(report.month)}`}
+                      className="font-medium text-primary hover:underline"
+                    >
+                      แก้ไข
+                    </Link>
+                    <DeleteReportButton
+                      reportId={report.id}
+                      month={report.month}
+                    />
+                  </div>
                 )}
               </td>
             </tr>

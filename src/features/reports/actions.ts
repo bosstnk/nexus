@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { reportSchema } from "./schema";
 
@@ -69,4 +70,24 @@ export async function updateReport(
   }
 
   redirect(`/f/${factoryId}/reports`);
+}
+
+export async function deleteReport(
+  reportId: string,
+): Promise<{ error: string } | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("electricity_reports")
+    .delete()
+    .eq("id", reportId)
+    .select("id");
+
+  if (error) return { error: "ลบไม่สำเร็จ ลองใหม่อีกครั้ง" };
+  // RLS ไม่ให้ลบ จะได้ 0 แถวโดยไม่มี error
+  if (data.length === 0) {
+    return { error: "ลบรายงานนี้ไม่ได้แล้ว อาจเกิน 24 ชั่วโมงหรือถูกลบไปแล้ว" };
+  }
+
+  refresh();
+  return null;
 }

@@ -5,6 +5,7 @@ const variants = {
     "bg-primary text-inverse hover:bg-primary-hover active:bg-primary-active",
   outline:
     "border border-line-strong bg-surface text-foreground hover:bg-raised active:bg-raised-strong",
+  danger: "bg-danger text-inverse hover:bg-danger-dark active:bg-danger-dark",
 };
 
 type Variant = keyof typeof variants;
