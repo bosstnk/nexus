@@ -7,7 +7,7 @@
 --   โรงงาน A aaaa...   โรงงาน B bbbb...
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(29);
 
 -- ล้างรายงานจาก seed ก่อน เทสต์ข้างล่างนับแถวจากที่ตัวเองใส่
 delete from electricity_reports;
@@ -54,6 +54,22 @@ select is(count(*)::int, 1, 'member แก้รายงานที่เพ�
 
 select is((select can_edit(r) from electricity_reports r), true, 'can_edit ของ member เป็น true ก่อนครบ 24 ชม.');
 
+-- ── ย้ายเดือน ──────────────────────────────────────────────────
+with changed as (update electricity_reports set month = '2027-02-01' returning 1)
+select is(count(*)::int, 1, 'member ย้ายรายงานไปเดือนที่ว่างได้') from changed;
+
+select throws_ok(
+  $$ update electricity_reports set month = '2027-02-15' $$,
+  '23514', null, 'ย้ายไปวันที่ไม่ใช่วันที่ 1 ไม่ได้');
+
+insert into electricity_reports (factory_id, month, consumption_kwh, cost)
+values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2027-03-01', 1, 1);
+select throws_ok(
+  $$ update electricity_reports set month = '2027-03-01' where month = '2027-02-01' $$,
+  '23505', null, 'ย้ายไปเดือนที่มีรายงานอยู่แล้วไม่ได้');
+-- เทสต์ข้างล่างต้องเหลือรายงานแถวเดียว
+delete from electricity_reports where month = '2027-03-01';
+
 -- ── ย้อนเวลาบันทึกไป 25 ชม. ───────────────────────────────────
 reset role;
 update electricity_reports set created_at = now() - interval '25 hours';
@@ -76,7 +92,10 @@ select is(count(*)::int, 1, 'admin แก้รายงานที่เกิ
 
 -- ── การอ่าน ─────────────────────────────────────────────────────
 set local request.jwt.claims = '{"sub": "44444444-4444-4444-4444-444444444444"}';
+
 select is_empty('select id from electricity_reports', 'คนนอกโรงงานอ่านรายงานไม่เห็น');
+select is_empty('select id from factories', 'คนนอกโรงงานไม่เห็นโรงงาน');
+select is_empty('select role from factory_members', 'คนนอกโรงงานไม่เห็นสมาชิก');
 
 set local request.jwt.claims = '{"sub": "33333333-3333-3333-3333-333333333333"}';
 select is((select count(*)::int from electricity_reports), 1, 'viewer อ่านรายงานของโรงงานตัวเองได้');

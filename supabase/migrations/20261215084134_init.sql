@@ -80,4 +80,4 @@ grant select on factories to authenticated;
 grant select on factory_members to authenticated;
 grant select, delete on electricity_reports to authenticated;
 grant insert (factory_id, month, consumption_kwh, cost) on electricity_reports to authenticated;
-grant update (consumption_kwh, cost) on electricity_reports to authenticated;
+grant update (month, consumption_kwh, cost) on electricity_reports to authenticated;
