@@ -6,18 +6,26 @@ import Button, { buttonClass } from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import { formatMonth } from "@/lib/month";
-import { createReport } from "../actions";
+import type { ReportFormState } from "../actions";
 
 type ReportFormProps = {
+  action: (
+    prev: ReportFormState,
+    formData: FormData,
+  ) => Promise<ReportFormState>;
   factoryId: string;
   months: string[];
+  report?: { month: string; consumption_kwh: number; cost: number };
 };
 
-export default function ReportForm({ factoryId, months }: ReportFormProps) {
-  const [state, formAction, pending] = useActionState(
-    createReport.bind(null, factoryId),
-    null,
-  );
+export default function ReportForm({
+  action,
+  factoryId,
+  months,
+  report,
+}: ReportFormProps) {
+  const [state, formAction, pending] = useActionState(action, null);
+  const values = state?.values ?? report;
 
   return (
     <form
@@ -28,10 +36,10 @@ export default function ReportForm({ factoryId, months }: ReportFormProps) {
         เดือน
         {/* key ทำให้ช่องนี้จำเดือนที่เลือกไว้ได้ หลังบันทึกไม่ผ่าน */}
         <Select
-          key={state?.values.month}
+          key={values?.month}
           name="month"
           required
-          defaultValue={state?.values.month ?? ""}
+          defaultValue={values?.month ?? ""}
         >
           <option value="" disabled>
             เลือกเดือน
@@ -50,7 +58,7 @@ export default function ReportForm({ factoryId, months }: ReportFormProps) {
           type="number"
           step="any"
           required
-          defaultValue={state?.values.consumption_kwh}
+          defaultValue={values?.consumption_kwh}
         />
       </label>
       <label className="flex flex-col gap-1 text-body-2 text-foreground-secondary">
@@ -60,7 +68,7 @@ export default function ReportForm({ factoryId, months }: ReportFormProps) {
           type="number"
           step="any"
           required
-          defaultValue={state?.values.cost}
+          defaultValue={values?.cost}
         />
       </label>
       {state && (
