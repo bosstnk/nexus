@@ -37,3 +37,9 @@ insert into factory_members (factory_id, user_id, role) values
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '22222222-2222-2222-2222-222222222222', 'member'),
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '33333333-3333-3333-3333-333333333333', 'viewer'),
   ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '11111111-1111-1111-1111-111111111111', 'viewer');
+
+-- โรงงาน A แถวแรกเกิน 24 ชม. แล้ว แถวที่สองเพิ่งบันทึก ไว้ดูว่าปุ่มแก้ของ member หายไปตามเวลา
+insert into electricity_reports (factory_id, month, consumption_kwh, cost, created_by, created_at) values
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2026-10-01', 45200, 189840, '22222222-2222-2222-2222-222222222222', now() - interval '40 days'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2026-11-01', 48100, 202020.50, '22222222-2222-2222-2222-222222222222', now()),
+  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '2026-11-01', 12750, 53550, '11111111-1111-1111-1111-111111111111', now());

@@ -15,7 +15,10 @@ create table factory_members (
 create table electricity_reports (
   id uuid primary key default gen_random_uuid(),
   factory_id uuid not null references factories on delete cascade,
-  month date not null check (extract(day from month) = 1),
+  month date not null
+    check (extract(day from month) = 1)
+    -- ห้ามเดือนในอนาคต นับวันตามเวลาไทย
+    check (month <= (now() at time zone 'Asia/Bangkok')::date),
   consumption_kwh numeric not null check (consumption_kwh > 0),
   cost numeric not null check (cost > 0),
   created_by uuid not null default auth.uid() references auth.users,
@@ -80,4 +83,4 @@ grant select on factories to authenticated;
 grant select on factory_members to authenticated;
 grant select, delete on electricity_reports to authenticated;
 grant insert (factory_id, month, consumption_kwh, cost) on electricity_reports to authenticated;
-grant update (consumption_kwh, cost) on electricity_reports to authenticated;
+grant update (month, consumption_kwh, cost) on electricity_reports to authenticated;
