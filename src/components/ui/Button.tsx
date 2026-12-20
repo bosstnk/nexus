@@ -8,18 +8,28 @@ const variants = {
   danger: "bg-danger text-inverse hover:bg-danger-dark active:bg-danger-dark",
 };
 
-type Variant = keyof typeof variants;
+const sizes = {
+  base: "h-10 px-4",
+  large: "h-11 px-6",
+};
 
-type ButtonProps = ComponentProps<"button"> & { variant?: Variant };
+type Variant = keyof typeof variants;
+type Size = keyof typeof sizes;
+
+type ButtonProps = ComponentProps<"button"> & {
+  variant?: Variant;
+  size?: Size;
+};
 
 // ใช้กับ <Link> ที่อยากให้หน้าตาเหมือนปุ่ม
-export function buttonClass(variant: Variant = "primary") {
-  return `inline-flex h-10 cursor-pointer items-center justify-center rounded-lg px-4 text-body-1 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 ${variants[variant]}`;
+export function buttonClass(variant: Variant = "primary", size: Size = "base") {
+  return `inline-flex cursor-pointer items-center justify-center rounded-lg text-body-1 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 ${sizes[size]} ${variants[variant]}`;
 }
 
 export default function Button({
   type = "button",
   variant,
+  size,
   className = "",
   children,
   ...props
@@ -27,7 +37,7 @@ export default function Button({
   return (
     <button
       type={type}
-      className={`${buttonClass(variant)} ${className}`}
+      className={`${buttonClass(variant, size)} ${className}`}
       {...props}
     >
       {children}
