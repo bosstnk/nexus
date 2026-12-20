@@ -2,8 +2,12 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { signupSchema, type SignupValues } from "./schema";
 
 export type LoginState = { error: string; email: string } | null;
+
+// root คือ error ที่ไม่ได้เป็นของช่องไหน (ชื่อนี้ react-hook-form กำหนด)
+type SignupError = { field: "email" | "root"; message: string };
 
 export default async function login(_prev: LoginState, formData: FormData) {
   const email = String(formData.get("email") ?? "");
@@ -15,6 +19,27 @@ export default async function login(_prev: LoginState, formData: FormData) {
     return { error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง", email };
   } else if (error) {
     return { error: "เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้ง", email };
+  }
+
+  redirect("/");
+}
+
+export async function signup(values: SignupValues): Promise<SignupError> {
+  // ฟอร์มตรวจมาแล้ว แต่ต้องตรวจอีกครั้งเพราะมีคนยิงตรงเข้ามาได้
+  const result = signupSchema.safeParse(values);
+  if (!result.success) return { field: "root", message: "ข้อมูลไม่ถูกต้อง" };
+
+  const { firstName, lastName, email, password } = result.data;
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { full_name: `${firstName} ${lastName}` } },
+  });
+  if (error?.code === "user_already_exists") {
+    return { field: "email", message: "อีเมลนี้ถูกใช้งานแล้ว" };
+  } else if (error) {
+    return { field: "root", message: "สมัครสมาชิกไม่สำเร็จ ลองใหม่อีกครั้ง" };
   }
 
   redirect("/");

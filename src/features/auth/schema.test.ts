@@ -1,0 +1,60 @@
+import { describe, it, expect } from "vitest";
+import z from "zod";
+import { signupSchema } from "./schema";
+
+const form = {
+  firstName: "สมชาย",
+  lastName: "ใจดี",
+  email: "somchai@nexus.test",
+  password: "Example#1234",
+  confirmPassword: "Example#1234",
+};
+
+function errorsOf(changes: object) {
+  const result = signupSchema.safeParse({ ...form, ...changes });
+  return result.success ? {} : z.flattenError(result.error).fieldErrors;
+}
+
+describe("signup schema", () => {
+  it("ตัดช่องว่างของชื่อ และทำอีเมลเป็นตัวเล็ก", () => {
+    const result = signupSchema.parse({
+      ...form,
+      firstName: " สมชาย ",
+      email: " Somchai@Nexus.test ",
+    });
+    expect(result.firstName).toBe("สมชาย");
+    expect(result.email).toBe("somchai@nexus.test");
+  });
+
+  it.each([
+    ["firstName", "   ", "กรุณากรอกชื่อ"],
+    ["lastName", "", "กรุณากรอกนามสกุล"],
+    ["email", "", "กรุณากรอกอีเมล"],
+    ["email", "somchai", "รูปแบบอีเมลไม่ถูกต้อง"],
+    ["confirmPassword", "", "กรุณายืนยันรหัสผ่าน"],
+    ["confirmPassword", "Example#9999", "รหัสผ่านไม่ตรงกัน"],
+  ])("%s เป็น %o ได้ข้อความ %s", (name, value, message) => {
+    expect(errorsOf({ [name]: value })).toEqual({
+      [name]: expect.arrayContaining([message]),
+    });
+  });
+
+  it.each([
+    ["Ex#1234", "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร"],
+    ["example#1234", "ต้องมีตัวพิมพ์ใหญ่อย่างน้อย 1 ตัว"],
+    ["Example#abcd", "ต้องมีตัวเลขอย่างน้อย 1 ตัว"],
+    ["Example1234", "ต้องมีอักขระพิเศษอย่างน้อย 1 ตัว"],
+  ])("รหัสผ่าน %s ผิดกฎข้อเดียว", (password, message) => {
+    expect(errorsOf({ password, confirmPassword: password })).toEqual({
+      password: [message],
+    });
+  });
+
+  it("บอกว่ารหัสผ่านไม่ตรงกัน แม้ช่องอื่นยังผิดอยู่", () => {
+    const errors = errorsOf({ email: "", confirmPassword: "Example#9999" });
+    expect(errors).toEqual({
+      email: ["กรุณากรอกอีเมล"],
+      confirmPassword: ["รหัสผ่านไม่ตรงกัน"],
+    });
+  });
+});

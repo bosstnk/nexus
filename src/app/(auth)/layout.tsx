@@ -1,6 +1,7 @@
 import Image from "next/image";
 import heroImage from "@/assets/auth-hero.jpeg";
 import logo from "@/assets/logo.png";
+import AuthHeadline from "@/features/auth/components/AuthHeadline";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
@@ -23,17 +24,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           <Image src={logo} alt="Nexus" className="h-8 w-auto" />
         </div>
 
-        <div className="relative max-w-lg">
-          <p className="text-headline-3">One Team, One View</p>
-          <p className="mt-2 text-headline-4 text-inverse/90">
-            เข้าถึงข้อมูล ติดตามงาน และมองเห็นภาพรวม
-            <br />
-            การทำงานได้ในที่เดียว
-          </p>
-          <p className="mt-3 text-body-1 text-inverse/80">
-            ข้อมูลครบถ้วน ชัดเจน เพื่อการตัดสินใจที่แม่นยำ
-          </p>
-        </div>
+        <AuthHeadline />
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col gap-10 bg-surface p-6 sm:p-10 lg:overflow-y-auto xl:p-20">

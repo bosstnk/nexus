@@ -39,6 +39,15 @@ export function LockIcon(props: IconProps) {
   );
 }
 
+export function UserIcon(props: IconProps) {
+  return (
+    <Icon viewBox="0 0 24 24" strokeWidth={2} {...props}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
+    </Icon>
+  );
+}
+
 export function EyeIcon({ off, ...props }: IconProps & { off: boolean }) {
   return (
     <Icon {...props}>
