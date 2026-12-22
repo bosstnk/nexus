@@ -48,6 +48,14 @@ export function UserIcon(props: IconProps) {
   );
 }
 
+export function CheckIcon(props: IconProps) {
+  return (
+    <Icon viewBox="0 0 12 12" strokeWidth={2} {...props}>
+      <path d="M2.5 6.2 5 8.5l4.5-5" />
+    </Icon>
+  );
+}
+
 export function EyeIcon({ off, ...props }: IconProps & { off: boolean }) {
   return (
     <Icon {...props}>

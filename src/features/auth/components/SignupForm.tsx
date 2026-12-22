@@ -1,17 +1,21 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import Button from "@/components/ui/Button";
-import { MailIcon, UserIcon } from "@/components/ui/icons";
+import { CheckIcon, MailIcon, UserIcon } from "@/components/ui/icons";
 import PasswordField from "@/components/ui/PasswordField";
 import TextField from "@/components/ui/TextField";
 import { signup } from "../actions";
 import { signupSchema, type SignupValues } from "../schema";
+import PasswordStrength from "./PasswordStrength";
 
 export default function SignupForm() {
   const {
     register,
+    control,
+    getValues,
+    trigger,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
@@ -20,6 +24,16 @@ export default function SignupForm() {
     // ตรวจครั้งแรกตอนออกจากช่อง หลังจากนั้นตรวจทุกครั้งที่พิมพ์
     mode: "onTouched",
   });
+  const [password = "", confirmPassword = ""] = useWatch({
+    control,
+    name: ["password", "confirmPassword"],
+  });
+  const isMatch = confirmPassword !== "" && confirmPassword === password;
+
+  // แก้รหัสผ่านทีหลัง ต้องตรวจช่องยืนยันใหม่ ไม่งั้นข้อความเดิมจะค้างอยู่
+  function recheckConfirmPassword() {
+    if (getValues("confirmPassword")) trigger("confirmPassword");
+  }
 
   // สมัครสำเร็จ signup จะพาไปหน้าแรกเอง บรรทัดหลังจากนั้นจึงทำงานเฉพาะตอนไม่สำเร็จ
   async function onSubmit(values: SignupValues) {
@@ -56,18 +70,30 @@ export default function SignupForm() {
           error={errors.email?.message}
           {...register("email")}
         />
-        <PasswordField
-          label="รหัสผ่าน"
-          autoComplete="new-password"
-          error={errors.password?.message}
-          {...register("password")}
-        />
-        <PasswordField
-          label="ยืนยันรหัสผ่าน"
-          autoComplete="new-password"
-          error={errors.confirmPassword?.message}
-          {...register("confirmPassword")}
-        />
+        <div className="flex flex-col gap-2">
+          {/* ไม่ส่ง error เพราะรายการกฎข้างล่างบอกอยู่แล้วว่าขาดข้อไหน */}
+          <PasswordField
+            label="รหัสผ่าน"
+            autoComplete="new-password"
+            aria-invalid={Boolean(errors.password)}
+            {...register("password", { onChange: recheckConfirmPassword })}
+          />
+          <PasswordStrength password={password} />
+        </div>
+        <div className="relative">
+          <PasswordField
+            label="ยืนยันรหัสผ่าน"
+            autoComplete="new-password"
+            error={errors.confirmPassword?.message}
+            {...register("confirmPassword")}
+          />
+          {isMatch && (
+            <p className="absolute top-full mt-1 flex items-center gap-1 text-body-3 text-primary">
+              <CheckIcon className="size-3" />
+              รหัสผ่านตรงกัน
+            </p>
+          )}
+        </div>
         {errors.root && (
           <p
             role="alert"

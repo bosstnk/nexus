@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import z from "zod";
-import { signupSchema } from "./schema";
+import { passwordRules, signupSchema } from "./schema";
 
 const form = {
   firstName: "สมชาย",
@@ -40,14 +40,18 @@ describe("signup schema", () => {
   });
 
   it.each([
-    ["Ex#1234", "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร"],
-    ["example#1234", "ต้องมีตัวพิมพ์ใหญ่อย่างน้อย 1 ตัว"],
-    ["Example#abcd", "ต้องมีตัวเลขอย่างน้อย 1 ตัว"],
-    ["Example1234", "ต้องมีอักขระพิเศษอย่างน้อย 1 ตัว"],
-  ])("รหัสผ่าน %s ผิดกฎข้อเดียว", (password, message) => {
+    ["Ex#1234", "8 ตัวอักษรขึ้นไป"],
+    ["example#1234", "มีตัวพิมพ์ใหญ่"],
+    ["Example#abcd", "มีตัวเลข"],
+    ["Example1234", "มีอักขระพิเศษ"],
+  ])("รหัสผ่าน %s ไม่ผ่าน เพราะขาดแค่ข้อ %s", (password, label) => {
     expect(errorsOf({ password, confirmPassword: password })).toEqual({
-      password: [message],
+      password: ["รหัสผ่านยังไม่ครบตามกฎ"],
     });
+    const missing = passwordRules.filter(
+      (rule) => !rule.pattern.test(password),
+    );
+    expect(missing.map((rule) => rule.label)).toEqual([label]);
   });
 
   it("บอกว่ารหัสผ่านไม่ตรงกัน แม้ช่องอื่นยังผิดอยู่", () => {
