@@ -35,9 +35,7 @@ export default function ReportTable({ factoryId, reports }: ReportTableProps) {
               ปริมาณไฟฟ้า (kWh)
             </th>
             <th className="px-4 py-3 text-right font-medium">ค่าไฟ (บาท)</th>
-            <th className="px-4 py-3">
-              <span className="sr-only">จัดการ</span>
-            </th>
+            <th className="px-4 py-3" />
           </tr>
         </thead>
         <tbody>
@@ -55,7 +53,6 @@ export default function ReportTable({ factoryId, reports }: ReportTableProps) {
                   <div className="flex justify-end gap-4">
                     <Link
                       href={`/f/${factoryId}/reports/${report.id}/edit`}
-                      aria-label={`แก้ไขรายงาน ${formatMonth(report.month)}`}
                       className="font-medium text-primary hover:underline"
                     >
                       แก้ไข
