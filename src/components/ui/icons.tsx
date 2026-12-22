@@ -12,7 +12,6 @@ function Icon({ className = "size-6", children, ...props }: IconProps) {
       strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
-      aria-hidden
       className={className}
       {...props}
     >

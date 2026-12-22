@@ -28,10 +28,7 @@ export default function LoginForm() {
         placeholder="••••••••"
       />
       {state && (
-        <p
-          role="alert"
-          className="rounded-lg bg-danger-light px-3 py-2 text-body-2 text-danger-dark"
-        >
+        <p className="rounded-lg bg-danger-light px-3 py-2 text-body-2 text-danger-dark">
           {state.error}
         </p>
       )}

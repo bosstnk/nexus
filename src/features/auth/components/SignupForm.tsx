@@ -95,10 +95,7 @@ export default function SignupForm() {
           )}
         </div>
         {errors.root && (
-          <p
-            role="alert"
-            className="rounded-lg bg-danger-light px-3 py-2 text-body-2 text-danger-dark"
-          >
+          <p className="rounded-lg bg-danger-light px-3 py-2 text-body-2 text-danger-dark">
             {errors.root.message}
           </p>
         )}

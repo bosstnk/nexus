@@ -30,7 +30,6 @@ export default function TextField({
         <input
           id={id}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
           className={`${inputBase} h-12.5 w-full px-11 placeholder:text-foreground-muted aria-invalid:border-danger aria-invalid:outline-danger/20`}
           {...props}
         />
@@ -40,11 +39,7 @@ export default function TextField({
       </div>
       {/* absolute เพื่อไม่ดันปุ่มข้างล่างเลื่อนหนีตอนกำลังกด ฟอร์มต้องเว้นระยะไว้เอง */}
       {error && (
-        <p
-          id={`${id}-error`}
-          role="alert"
-          className="absolute top-full mt-1 text-body-3 text-danger"
-        >
+        <p className="absolute top-full mt-1 text-body-3 text-danger">
           {error}
         </p>
       )}
