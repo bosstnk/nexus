@@ -31,18 +31,28 @@ export async function signup(values: SignupValues): Promise<SignupError> {
 
   const { firstName, lastName, email, password } = result.data;
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: { data: { full_name: `${firstName} ${lastName}` } },
   });
-  if (error?.code === "user_already_exists") {
+  // อีเมลซ้ำ Supabase คืน error หรือผู้ใช้หลอกที่ identities ว่าง ขึ้นกับการตั้งค่า
+  const isEmailTaken =
+    error?.code === "user_already_exists" ||
+    data.user?.identities?.length === 0;
+  if (isEmailTaken) {
     return { field: "email", message: "อีเมลนี้ถูกใช้งานแล้ว" };
   } else if (error) {
     return { field: "root", message: "สมัครสมาชิกไม่สำเร็จ ลองใหม่อีกครั้ง" };
   }
 
   redirect("/");
+}
+
+export async function confirmEmail(tokenHash: string) {
+  const supabase = await createClient();
+  await supabase.auth.verifyOtp({ type: "email", token_hash: tokenHash });
+  redirect("/signup/confirmed");
 }
 
 export async function logout() {
