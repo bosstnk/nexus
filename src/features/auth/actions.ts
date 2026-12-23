@@ -24,7 +24,10 @@ export default async function login(_prev: LoginState, formData: FormData) {
   redirect("/");
 }
 
-export async function signup(values: SignupValues): Promise<SignupError> {
+// คืน null เมื่อสมัครสำเร็จและส่งอีเมลยืนยันแล้ว
+export async function signup(
+  values: SignupValues,
+): Promise<SignupError | null> {
   // ฟอร์มตรวจมาแล้ว แต่ต้องตรวจอีกครั้งเพราะมีคนยิงตรงเข้ามาได้
   const result = signupSchema.safeParse(values);
   if (!result.success) return { field: "root", message: "ข้อมูลไม่ถูกต้อง" };
@@ -46,7 +49,7 @@ export async function signup(values: SignupValues): Promise<SignupError> {
     return { field: "root", message: "สมัครสมาชิกไม่สำเร็จ ลองใหม่อีกครั้ง" };
   }
 
-  redirect("/");
+  return null;
 }
 
 export async function confirmEmail(tokenHash: string) {
