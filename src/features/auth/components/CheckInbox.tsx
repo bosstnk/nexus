@@ -1,4 +1,5 @@
 import { MailIcon } from "@/components/ui/icons";
+import ResendEmail from "./ResendEmail";
 
 type CheckInboxProps = { firstName: string; email: string };
 
@@ -24,6 +25,7 @@ export default function CheckInbox({ firstName, email }: CheckInboxProps) {
           <br />
           กดปุ่ม &quot;ยืนยันอีเมล&quot; ในอีเมลนั้นเพื่อเริ่มใช้งาน
         </p>
+        <ResendEmail email={email} />
       </div>
 
       <p className="border-t border-line bg-canvas px-6 py-4 text-center text-body-3 text-foreground-muted">

@@ -28,7 +28,7 @@ export default async function SignupConfirmedPage() {
           <p className="mt-2 text-body-2 text-foreground-muted">
             ลิงก์อาจหมดอายุหรือถูกใช้ไปแล้ว
             <br />
-            ถ้าเคยยืนยันอีเมลแล้ว เข้าสู่ระบบได้เลย
+            ถ้ายังไม่เคยยืนยันอีเมล ให้สมัครอีกครั้ง
           </p>
           <Link
             href="/login"

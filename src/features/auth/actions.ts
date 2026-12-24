@@ -6,8 +6,12 @@ import { signupSchema, type SignupValues } from "./schema";
 
 export type LoginState = { error: string; email: string } | null;
 
+export type ResendResult = { ok: boolean; message: string };
+
 // root คือ error ที่ไม่ได้เป็นของช่องไหน (ชื่อนี้ react-hook-form กำหนด)
 type SignupError = { field: "email" | "root"; message: string };
+
+const TOO_MANY_EMAILS = "ส่งอีเมลถี่เกินไป รอ 1 นาทีแล้วลองใหม่อีกครั้ง";
 
 export default async function login(_prev: LoginState, formData: FormData) {
   const email = String(formData.get("email") ?? "");
@@ -17,6 +21,11 @@ export default async function login(_prev: LoginState, formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error?.code === "invalid_credentials") {
     return { error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง", email };
+  } else if (error?.code === "email_not_confirmed") {
+    return {
+      error: "ยังไม่ได้ยืนยันอีเมล กดปุ่มในอีเมลที่เราส่งไป ถ้าลิงก์หมดอายุให้สมัครอีกครั้ง",
+      email,
+    };
   } else if (error) {
     return { error: "เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้ง", email };
   }
@@ -45,11 +54,25 @@ export async function signup(
     data.user?.identities?.length === 0;
   if (isEmailTaken) {
     return { field: "email", message: "อีเมลนี้ถูกใช้งานแล้ว" };
+  } else if (error?.code === "over_email_send_rate_limit") {
+    return { field: "root", message: TOO_MANY_EMAILS };
   } else if (error) {
     return { field: "root", message: "สมัครสมาชิกไม่สำเร็จ ลองใหม่อีกครั้ง" };
   }
 
   return null;
+}
+
+export async function resendConfirmation(email: string): Promise<ResendResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({ type: "signup", email });
+  if (error?.code === "over_email_send_rate_limit") {
+    return { ok: false, message: TOO_MANY_EMAILS };
+  } else if (error) {
+    return { ok: false, message: "ส่งอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง" };
+  }
+
+  return { ok: true, message: "ส่งอีเมลใหม่แล้ว" };
 }
 
 export async function confirmEmail(tokenHash: string) {
