@@ -286,6 +286,10 @@
         "confirmation": {
           "subject": "ยืนยันอีเมลเพื่อเปิดใช้งานบัญชี Nexus",
           "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "ตั้งรหัสผ่านใหม่สำหรับบัญชี Nexus",
+          "content_path": "./supabase/templates/recovery.html"
         }
       },
 

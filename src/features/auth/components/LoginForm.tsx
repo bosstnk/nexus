@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useActionState } from "react";
 import login from "../actions";
 import Button from "@/components/ui/Button";
@@ -27,6 +28,12 @@ export default function LoginForm() {
         autoComplete="current-password"
         placeholder="••••••••"
       />
+      <Link
+        href="/forgot-password"
+        className="self-end text-body-2 text-primary hover:text-primary-hover"
+      >
+        ลืมรหัสผ่าน?
+      </Link>
       {state && (
         <p className="rounded-lg bg-danger-light px-3 py-2 text-body-2 text-danger-dark">
           {state.error}
