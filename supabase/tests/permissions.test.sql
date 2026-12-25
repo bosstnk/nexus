@@ -7,7 +7,7 @@
 --   โรงงาน A aaaa...   โรงงาน B bbbb...
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(39);
 
 -- ล้างรายงานจาก seed ก่อน เทสต์ข้างล่างนับแถวจากที่ตัวเองใส่
 delete from electricity_reports;
@@ -103,7 +103,7 @@ select is(count(*)::int, 1, 'admin แก้รายงานที่เกิ
 set local request.jwt.claims = '{"sub": "44444444-4444-4444-4444-444444444444"}';
 
 select is_empty('select id from electricity_reports', 'คนนอกโรงงานอ่านรายงานไม่เห็น');
-select is_empty('select id from factories', 'คนนอกโรงงานไม่เห็นโรงงาน');
+select is((select count(*)::int from factories), 2, 'คนนอกโรงงานเห็นโรงงาน 2 แห่ง');
 select is_empty('select role from factory_members', 'คนนอกโรงงานไม่เห็นสมาชิก');
 
 set local request.jwt.claims = '{"sub": "33333333-3333-3333-3333-333333333333"}';
@@ -133,10 +133,57 @@ select throws_ok(
   $$ update factory_members set role = 'viewer' where user_id = '22222222-2222-2222-2222-222222222222' $$,
   '42501', null, 'เปลี่ยน role ผ่านแอปไม่ได้ แม้เป็น admin');
 
-select is((select count(*)::int from factories), 2, 'admin เห็นทั้งสองโรงงานที่ตัวเองอยู่');
-
 with removed as (delete from electricity_reports returning 1)
 select is(count(*)::int, 1, 'admin ลบรายงานที่เกิน 24 ชม. ได้') from removed;
+
+-- ── ขอเข้าโรงงาน ───────────────────────────────────────────────
+set local request.jwt.claims = '{"sub": "44444444-4444-4444-4444-444444444444"}';
+select lives_ok(
+  $$ insert into join_requests (factory_id)
+     values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') $$,
+  'ขอเข้าโรงงาน A');
+
+select throws_ok(
+  $$ insert into join_requests (factory_id)
+      values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') $$,
+      '23505',null,'ขอโรงงานเดิมซ้ำระหว่างรออนุมัติไม่ได้'
+);
+
+select throws_ok(
+  $$ insert into join_requests (factory_id, status)
+      values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','approved') $$,
+      '42501',null,'ส่ง status มาเองไม่ได้'
+);
+
+select throws_ok(
+  $$ update join_requests set status = 'approved' where user_id = '44444444-4444-4444-4444-444444444444' $$,
+  '42501', null, 'อนุมัติคำขอตัวเองไม่ได้');
+
+set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222"}';
+select throws_ok(
+  $$ insert into join_requests (factory_id)
+      values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') $$,
+      '42501',null,'ขอเข้าโรงงานที่ตัวเองอยู่แล้วไม่ได้'
+);
+
+select is_empty('select id from join_requests', 'ไม่เห็นคำขอของคนอื่น');
+
+with removed as (delete from join_requests returning 1)
+select is(count(*)::int, 0, 'ลบคำขอของคนอื่น') from removed;
+
+set local request.jwt.claims = '{"sub": "44444444-4444-4444-4444-444444444444"}';
+
+with removed as (delete from join_requests where user_id = '44444444-4444-4444-4444-444444444444'  returning 1)
+select is(count(*)::int, 1, 'ยกเลิกคำขอตัวเองได้') from removed;
+
+reset role;
+-- คำขอที่ approved ของ outsider ไว้ตรวจว่า outsider ลบคำขอที่ approved แล้วไม่ได้
+insert into join_requests (factory_id, user_id, status)
+values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '44444444-4444-4444-4444-444444444444','approved');
+set local role authenticated;
+
+with removed as (delete from join_requests where user_id = '44444444-4444-4444-4444-444444444444' and status = 'approved'  returning 0)
+select is(count(*)::int, 0, 'ลบคำขอที่อนุมัติแล้วไม่ได้') from removed;
 
 -- ── ยังไม่ login ────────────────────────────────────────────────
 set local role anon;
