@@ -2,14 +2,19 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { signupSchema, type SignupValues } from "./schema";
+import {
+  forgotPasswordSchema,
+  signupSchema,
+  type ForgotPasswordValues,
+  type SignupValues,
+} from "./schema";
 
 export type LoginState = { error: string; email: string } | null;
 
 export type ResendResult = { ok: boolean; message: string };
 
 // root คือ error ที่ไม่ได้เป็นของช่องไหน (ชื่อนี้ react-hook-form กำหนด)
-type SignupError = { field: "email" | "root"; message: string };
+type FormError = { field: "email" | "root"; message: string };
 
 const TOO_MANY_EMAILS = "ส่งอีเมลถี่เกินไป รอ 1 นาทีแล้วลองใหม่อีกครั้ง";
 
@@ -34,9 +39,7 @@ export default async function login(_prev: LoginState, formData: FormData) {
 }
 
 // คืน null เมื่อสมัครสำเร็จและส่งอีเมลยืนยันแล้ว
-export async function signup(
-  values: SignupValues,
-): Promise<SignupError | null> {
+export async function signup(values: SignupValues): Promise<FormError | null> {
   // ฟอร์มตรวจมาแล้ว แต่ต้องตรวจอีกครั้งเพราะมีคนยิงตรงเข้ามาได้
   const result = signupSchema.safeParse(values);
   if (!result.success) return { field: "root", message: "ข้อมูลไม่ถูกต้อง" };
@@ -79,6 +82,27 @@ export async function confirmEmail(tokenHash: string) {
   const supabase = await createClient();
   await supabase.auth.verifyOtp({ type: "email", token_hash: tokenHash });
   redirect("/signup/confirmed");
+}
+
+// คืน null เมื่อส่งคำขอสำเร็จ
+// อีเมลที่ไม่มีบัญชีก็ได้ null เพราะ Supabase ไม่บอกว่ามีบัญชีไหม
+export async function requestPasswordReset(
+  values: ForgotPasswordValues,
+): Promise<FormError | null> {
+  const result = forgotPasswordSchema.safeParse(values);
+  if (!result.success) return { field: "root", message: "ข้อมูลไม่ถูกต้อง" };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    result.data.email,
+  );
+  if (error?.code === "over_email_send_rate_limit") {
+    return { field: "root", message: TOO_MANY_EMAILS };
+  } else if (error) {
+    return { field: "root", message: "ส่งอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง" };
+  }
+
+  return null;
 }
 
 export async function logout() {

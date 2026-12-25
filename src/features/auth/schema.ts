@@ -8,16 +8,18 @@ export const passwordRules = [
   { label: "มีอักขระพิเศษ", pattern: /[^A-Za-z0-9]/ },
 ];
 
+const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1, "กรุณากรอกอีเมล")
+  .pipe(z.email("รูปแบบอีเมลไม่ถูกต้อง"));
+
 export const signupSchema = z
   .object({
     firstName: z.string().trim().min(1, "กรุณากรอกชื่อ"),
     lastName: z.string().trim().min(1, "กรุณากรอกนามสกุล"),
-    email: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .min(1, "กรุณากรอกอีเมล")
-      .pipe(z.email("รูปแบบอีเมลไม่ถูกต้อง")),
+    email: emailSchema,
     password: z
       .string()
       .refine(
@@ -33,3 +35,7 @@ export const signupSchema = z
   });
 
 export type SignupValues = z.infer<typeof signupSchema>;
+
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+
+export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
