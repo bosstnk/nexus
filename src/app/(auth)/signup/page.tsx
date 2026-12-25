@@ -14,13 +14,7 @@ export default function SignupPage() {
         </Link>
       </p>
 
-      <div>
-        <h1 className="text-headline-2">สมัครสมาชิก</h1>
-        <p className="mt-1 text-body-2 text-foreground-muted">
-          สร้างบัญชี Nexus ของคุณ
-        </p>
-        <SignupForm />
-      </div>
+      <SignupForm />
     </>
   );
 }

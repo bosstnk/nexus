@@ -27,7 +27,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         <AuthHeadline />
       </aside>
 
-      <main className="flex min-w-0 flex-1 flex-col gap-10 bg-surface p-6 sm:p-10 lg:overflow-y-auto xl:p-20">
+      <main className="flex min-w-0 flex-1 flex-col gap-4 bg-surface p-6 sm:p-10 lg:overflow-y-auto xl:p-20">
         <Image
           src={logo}
           alt="Nexus"
