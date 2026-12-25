@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import z from "zod";
-import { passwordRules, signupSchema } from "./schema";
+import { passwordRules, resetPasswordSchema, signupSchema } from "./schema";
 
 const form = {
   firstName: "สมชาย",
@@ -60,5 +60,16 @@ describe("signup schema", () => {
       email: ["กรุณากรอกอีเมล"],
       confirmPassword: ["รหัสผ่านไม่ตรงกัน"],
     });
+  });
+});
+
+describe("reset password schema", () => {
+  it.each([
+    ["Example#1234", "Example#1234", true],
+    ["Example#1234", "Example#9999", false],
+    ["example", "example", false],
+  ])("รหัส %s ยืนยันด้วย %s ผ่านไหม %s", (password, confirmPassword, ok) => {
+    const result = resetPasswordSchema.safeParse({ password, confirmPassword });
+    expect(result.success).toBe(ok);
   });
 });

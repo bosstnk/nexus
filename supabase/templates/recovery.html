@@ -1,0 +1,33 @@
+<!-- โปรแกรมอีเมลไม่อ่าน CSS จากไฟล์อื่น จึงต้องเขียน style และค่าสีไว้ในแต่ละ tag -->
+<div
+  style="
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 32px;
+    font-family: sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #212529;
+  "
+>
+  <h1 style="margin: 0; font-size: 24px; font-weight: 500">ตั้งรหัสผ่านใหม่</h1>
+  <p style="margin: 16px 0 24px">
+    มีคนขอตั้งรหัสผ่านใหม่ให้บัญชี Nexus ของคุณ กดปุ่มด้านล่างเพื่อตั้งรหัสผ่าน
+  </p>
+  <a
+    href="{{ .SiteURL }}/api/auth/reset-password?token_hash={{ .TokenHash }}"
+    style="
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #0b8448;
+      color: #ffffff;
+      font-weight: 500;
+      text-decoration: none;
+    "
+    >ตั้งรหัสผ่านใหม่</a
+  >
+  <p style="margin: 24px 0 0; font-size: 14px; color: #6a737b">
+    ลิงก์นี้ใช้ได้ 1 ชั่วโมง ถ้าคุณไม่ได้ขอ ไม่ต้องทำอะไร รหัสผ่านเดิมยังใช้ได้
+  </p>
+</div>

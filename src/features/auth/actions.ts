@@ -4,8 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import {
   forgotPasswordSchema,
+  resetPasswordSchema,
   signupSchema,
   type ForgotPasswordValues,
+  type ResetPasswordValues,
   type SignupValues,
 } from "./schema";
 
@@ -14,7 +16,9 @@ export type LoginState = { error: string; email: string } | null;
 export type ResendResult = { ok: boolean; message: string };
 
 // root คือ error ที่ไม่ได้เป็นของช่องไหน (ชื่อนี้ react-hook-form กำหนด)
-type FormError = { field: "email" | "root"; message: string };
+type RootError = { field: "root"; message: string };
+
+type FormError = RootError | { field: "email"; message: string };
 
 const TOO_MANY_EMAILS = "ส่งอีเมลถี่เกินไป รอ 1 นาทีแล้วลองใหม่อีกครั้ง";
 
@@ -103,6 +107,37 @@ export async function requestPasswordReset(
   }
 
   return null;
+}
+
+export async function openResetLink(tokenHash: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({
+    type: "recovery",
+    token_hash: tokenHash,
+  });
+  // ลิงก์เสียต้องไปหน้าอื่น ไม่งั้นคนที่ login ค้างไว้จะได้ฟอร์มตั้งรหัสของบัญชีนั้นแทน
+  if (error) redirect("/forgot-password/expired");
+
+  redirect("/reset-password");
+}
+
+export async function resetPassword(
+  values: ResetPasswordValues,
+): Promise<RootError> {
+  const result = resetPasswordSchema.safeParse(values);
+  if (!result.success) return { field: "root", message: "ข้อมูลไม่ถูกต้อง" };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({
+    password: result.data.password,
+  });
+  if (error?.code === "same_password") {
+    return { field: "root", message: "รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม" };
+  } else if (error) {
+    return { field: "root", message: "บันทึกรหัสผ่านไม่สำเร็จ ลองใหม่อีกครั้ง" };
+  }
+
+  redirect("/");
 }
 
 export async function logout() {
