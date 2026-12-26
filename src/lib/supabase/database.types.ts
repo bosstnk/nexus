@@ -118,6 +118,39 @@ export type Database = {
           },
         ];
       };
+      join_requests: {
+        Row: {
+          created_at: string;
+          factory_id: string;
+          id: string;
+          status: Database["public"]["Enums"]["request_status"];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          factory_id: string;
+          id?: string;
+          status?: Database["public"]["Enums"]["request_status"];
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          factory_id?: string;
+          id?: string;
+          status?: Database["public"]["Enums"]["request_status"];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "join_requests_factory_id_fkey";
+            columns: ["factory_id"];
+            isOneToOne: false;
+            referencedRelation: "factories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -144,6 +177,7 @@ export type Database = {
     };
     Enums: {
       factory_role: "viewer" | "member" | "admin";
+      request_status: "pending" | "approved" | "rejected";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -275,6 +309,7 @@ export const Constants = {
   public: {
     Enums: {
       factory_role: ["viewer", "member", "admin"],
+      request_status: ["pending", "approved", "rejected"],
     },
   },
 } as const;

@@ -19,14 +19,14 @@ export async function getMembership(factoryId: string) {
 export async function getFirstFactoryId() {
   const supabase = await createClient();
   const { data, error } = await supabase
-    .from("factories")
-    .select("id")
-    .order("name")
+    .from("factory_members")
+    .select("factory_id,factories(name)")
+    .order("factories(name)")
     .limit(1)
     .maybeSingle();
 
   if (error) throw error;
-  return data?.id;
+  return data?.factory_id;
 }
 
 export async function canWrite(factoryId: string) {
