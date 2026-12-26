@@ -18,6 +18,7 @@ export default function Sidebar({ factoryId, userName, role }: SidebarProps) {
       <nav className="flex flex-col gap-1">
         <NavLink href={`/f/${factoryId}`}>หน้าหลัก</NavLink>
         <NavLink href={`/f/${factoryId}/reports`}>รายงานค่าไฟ</NavLink>
+        <NavLink href="/access">สิทธิ์ของฉัน</NavLink>
       </nav>
 
       <div className="flex flex-col gap-3 md:mt-auto">
