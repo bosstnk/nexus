@@ -2,12 +2,7 @@ import NavLink from "@/components/layout/NavLink";
 import Button from "@/components/ui/Button";
 import { logout } from "@/features/auth/actions";
 import type { FactoryRole } from "@/features/factories/queries";
-
-const roleNames: Record<FactoryRole, string> = {
-  viewer: "ดูอย่างเดียว",
-  member: "บันทึกข้อมูล",
-  admin: "ผู้ดูแล",
-};
+import { roleNames } from "@/features/factories/roleNames";
 
 type SidebarProps = {
   factoryId: string;
