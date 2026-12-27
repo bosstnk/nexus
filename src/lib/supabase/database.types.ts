@@ -182,6 +182,13 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      approve_join_request: {
+        Args: {
+          new_role: Database["public"]["Enums"]["factory_role"];
+          request_id: string;
+        };
+        Returns: boolean;
+      };
       can_edit: {
         Args: {
           r: Omit<

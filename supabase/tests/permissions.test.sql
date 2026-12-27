@@ -7,7 +7,7 @@
 --   โรงงาน A aaaa...   โรงงาน B bbbb...
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(53);
 
 -- ล้างรายงานจาก seed ก่อน เทสต์ข้างล่างนับแถวจากที่ตัวเองใส่
 delete from electricity_reports;
@@ -155,9 +155,8 @@ select throws_ok(
       '42501',null,'ส่ง status มาเองไม่ได้'
 );
 
-select throws_ok(
-  $$ update join_requests set status = 'approved' where user_id = '44444444-4444-4444-4444-444444444444' $$,
-  '42501', null, 'อนุมัติคำขอตัวเองไม่ได้');
+with changed as (update join_requests set status = 'approved' returning 1)
+select is(count(*)::int, 0, 'อนุมัติคำขอตัวเองไม่ได้') from changed;
 
 set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222"}';
 select throws_ok(
@@ -203,6 +202,47 @@ select is(
   (select full_name from profiles where id = '55555555-5555-5555-5555-555555555555'),
   'ชื่อใหม่', 'เปลี่ยนชื่อแล้วโปรไฟล์เปลี่ยนตาม');
 set local role authenticated;
+
+-- ── อนุมัติคำขอ ────────────────────────────────────────────────
+reset role;
+-- outsider ขอเข้าทั้งโรงงาน A (ลงท้าย 1) และ B (ลงท้าย 2)
+delete from join_requests;
+insert into join_requests (id, factory_id, user_id) values
+  ('99999999-9999-9999-9999-999999999991', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '44444444-4444-4444-4444-444444444444'),
+  ('99999999-9999-9999-9999-999999999992', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '44444444-4444-4444-4444-444444444444');
+set local role authenticated;
+
+set local request.jwt.claims = '{"sub": "44444444-4444-4444-4444-444444444444"}';
+select is(approve_join_request('99999999-9999-9999-9999-999999999991', 'admin'), null, 'คนขออนุมัติตัวเองผ่านฟังก์ชันไม่ได้');
+
+set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222"}';
+select is(approve_join_request('99999999-9999-9999-9999-999999999991', 'viewer'), null, 'member อนุมัติไม่ได้');
+select is((select count(*)::int from profiles), 1, 'member ไม่เห็นโปรไฟล์คนขอ');
+
+set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111"}';
+select is(
+  (select p.email from join_requests r join profiles p on p.id = r.user_id),
+  'outsider@nexus.test', 'admin เห็นคำขอของโรงงานตัวเองพร้อมอีเมลคนขอ');
+select is(approve_join_request('99999999-9999-9999-9999-999999999992', 'viewer'), null, 'admin ของโรงงาน A อนุมัติคำขอของโรงงาน B ไม่ได้');
+select throws_ok(
+  $$ update join_requests set status = 'approved' $$,
+  '42501', null, 'admin แก้ status เป็น approved ตรง ๆ ไม่ได้ ต้องผ่านฟังก์ชัน');
+select is(approve_join_request('99999999-9999-9999-9999-999999999991', 'member'), true, 'admin อนุมัติได้');
+select is(approve_join_request('99999999-9999-9999-9999-999999999991', 'admin'), null, 'อนุมัติซ้ำไม่ได้');
+
+with changed as (update join_requests set status = 'rejected' returning 1)
+select is(count(*)::int, 0, 'ปฏิเสธคำขอที่อนุมัติแล้วไม่ได้') from changed;
+
+reset role;
+select is(
+  (select role from factory_members where user_id = '44444444-4444-4444-4444-444444444444'),
+  'member', 'อนุมัติแล้วเป็นสมาชิกตาม role ที่เลือก');
+insert into join_requests (factory_id, user_id)
+values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '44444444-4444-4444-4444-444444444444');
+set local role authenticated;
+
+with changed as (update join_requests set status = 'rejected' returning 1)
+select is(count(*)::int, 1, 'admin ปฏิเสธคำขอที่รออยู่ได้') from changed;
 
 -- ── ยังไม่ login ────────────────────────────────────────────────
 set local role anon;
