@@ -7,7 +7,7 @@
 --   โรงงาน A aaaa...   โรงงาน B bbbb...
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(42);
 
 -- ล้างรายงานจาก seed ก่อน เทสต์ข้างล่างนับแถวจากที่ตัวเองใส่
 delete from electricity_reports;
@@ -184,6 +184,25 @@ set local role authenticated;
 
 with removed as (delete from join_requests where user_id = '44444444-4444-4444-4444-444444444444' and status = 'approved'  returning 0)
 select is(count(*)::int, 0, 'ลบคำขอที่อนุมัติแล้วไม่ได้') from removed;
+
+-- ── โปรไฟล์ ────────────────────────────────────────────────────
+set local request.jwt.claims = '{"sub": "44444444-4444-4444-4444-444444444444"}';
+select is((select count(*)::int from profiles), 1, 'เห็นโปรไฟล์แค่ของตัวเอง');
+
+-- ทำแทนระบบสมัครสมาชิก ซึ่งเขียน auth.users โดยตรง
+reset role;
+insert into auth.users (id, email, raw_user_meta_data)
+values ('55555555-5555-5555-5555-555555555555', 'new@nexus.test', '{"full_name": "คนใหม่"}');
+select is(
+  (select full_name from profiles where id = '55555555-5555-5555-5555-555555555555'),
+  'คนใหม่', 'สมัครแล้วมีโปรไฟล์เอง');
+
+update auth.users set raw_user_meta_data = '{"full_name": "ชื่อใหม่"}'
+where id = '55555555-5555-5555-5555-555555555555';
+select is(
+  (select full_name from profiles where id = '55555555-5555-5555-5555-555555555555'),
+  'ชื่อใหม่', 'เปลี่ยนชื่อแล้วโปรไฟล์เปลี่ยนตาม');
+set local role authenticated;
 
 -- ── ยังไม่ login ────────────────────────────────────────────────
 set local role anon;
