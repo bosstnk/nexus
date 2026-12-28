@@ -149,13 +149,46 @@ export type Database = {
             referencedRelation: "factories";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "join_requests_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
         ];
+      };
+      profiles: {
+        Row: {
+          email: string;
+          full_name: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          email: string;
+          full_name: string;
+          id: string;
+        };
+        Update: {
+          email?: string;
+          full_name?: string;
+          id?: string;
+        };
+        Relationships: [];
       };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      approve_join_request: {
+        Args: {
+          new_role: Database["public"]["Enums"]["factory_role"];
+          request_id: string;
+        };
+        Returns: boolean;
+      };
       can_edit: {
         Args: {
           r: Omit<

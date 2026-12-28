@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Sidebar from "@/components/layout/Sidebar";
 import { getUserName } from "@/features/auth/queries";
 import { getMembership } from "@/features/factories/queries";
+import { countPendingRequests } from "@/features/members/queries";
 
 export default async function FactoryLayout({
   children,
@@ -10,7 +11,8 @@ export default async function FactoryLayout({
   const { factoryId } = await params;
   const membership = await getMembership(factoryId);
   if (!membership) notFound();
-
+  const pendingCount =
+    membership.role === "admin" ? await countPendingRequests(factoryId) : 0;
   const userName = await getUserName();
 
   return (
@@ -19,6 +21,7 @@ export default async function FactoryLayout({
         factoryId={factoryId}
         userName={userName}
         role={membership.role}
+        pendingCount={pendingCount}
       />
       <div className="min-w-0 flex-1">
         <header className="border-b border-line bg-surface px-6 py-4">
