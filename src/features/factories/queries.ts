@@ -1,14 +1,17 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Enums } from "@/lib/supabase/database.types";
+import { getUserId } from "@/features/auth/queries";
 
 export type FactoryRole = Enums<"factory_role">;
 
 export async function getMembership(factoryId: string) {
+  const userId = await getUserId();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("factory_members")
     .select("role, factories(id, name)")
     .eq("factory_id", factoryId)
+    .eq("user_id", userId)
     .maybeSingle();
 
   if (error?.code === "22P02") return null;
@@ -17,10 +20,12 @@ export async function getMembership(factoryId: string) {
 }
 
 export async function getFirstFactoryId() {
+  const userId = await getUserId();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("factory_members")
     .select("factory_id,factories(name)")
+    .eq("user_id", userId)
     .order("factories(name)")
     .limit(1)
     .maybeSingle();

@@ -11,3 +11,10 @@ export async function getUserEmail() {
   const { data } = await supabase.auth.getClaims();
   return data?.claims.email;
 }
+
+export async function getUserId() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data) throw new Error("ยังไม่ได้ login");
+  return data.claims.sub;
+}
