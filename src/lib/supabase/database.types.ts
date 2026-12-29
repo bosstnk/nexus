@@ -116,6 +116,13 @@ export type Database = {
             referencedRelation: "factories";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "factory_members_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
         ];
       };
       join_requests: {
