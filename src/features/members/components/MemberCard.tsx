@@ -1,6 +1,7 @@
 import { roleNames } from "@/features/factories/roleNames";
 import type { Member } from "../queries";
 import RoleSelect from "./RoleSelect";
+import RemoveMemberButton from "./RemoveMemberButton";
 
 type MemberCardProps = {
   factoryId: string;
@@ -29,12 +30,19 @@ export default function MemberCard({
           {roleNames[member.role]}
         </span>
       ) : (
-        <RoleSelect
-          key={member.role}
-          factoryId={factoryId}
-          userId={member.user_id}
-          role={member.role}
-        />
+        <div className="flex items-start gap-3">
+          <RoleSelect
+            key={member.role}
+            factoryId={factoryId}
+            userId={member.user_id}
+            role={member.role}
+          />
+          <RemoveMemberButton
+            factoryId={factoryId}
+            userId={member.user_id}
+            name={member.profiles.full_name}
+          />
+        </div>
       )}
     </li>
   );

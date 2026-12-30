@@ -59,3 +59,24 @@ export async function changeRole(
   refresh();
   return null;
 }
+
+export async function removeMember(
+  factoryId: string,
+  userId: string,
+): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("factory_members")
+    .delete()
+    .eq("factory_id", factoryId)
+    .eq("user_id", userId)
+    .select("user_id");
+
+  if (error) return { error: "ถอดไม่สำเร็จ ลองใหม่อีกครั้ง" };
+  if (data.length === 0) {
+    return { error: "ถอดคนนี้ไม่ได้ อาจถูกถอดไปแล้ว" };
+  }
+
+  refresh();
+  return null;
+}
