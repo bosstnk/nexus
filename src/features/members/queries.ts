@@ -28,3 +28,17 @@ export async function countPendingRequests(factoryId: string) {
 export type PendingRequest = Awaited<
   ReturnType<typeof getPendingRequests>
 >[number];
+
+export async function getMembers(factoryId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("factory_members")
+    .select("user_id, role, profiles(full_name, email)")
+    .eq("factory_id", factoryId)
+    .order("profiles(full_name)");
+
+  if (error) throw error;
+  return data;
+}
+
+export type Member = Awaited<ReturnType<typeof getMembers>>[number];

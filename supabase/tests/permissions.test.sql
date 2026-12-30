@@ -7,7 +7,7 @@
 --   โรงงาน A aaaa...   โรงงาน B bbbb...
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(53);
+select plan(62);
 
 -- ล้างรายงานจาก seed ก่อน เทสต์ข้างล่างนับแถวจากที่ตัวเองใส่
 delete from electricity_reports;
@@ -129,10 +129,6 @@ select throws_ok(
 with removed as (delete from electricity_reports where factory_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb' returning 1)
 select is(count(*)::int, 0, 'admin ของโรงงาน A ลบรายงานของโรงงาน B ไม่ได้') from removed;
 
-select throws_ok(
-  $$ update factory_members set role = 'viewer' where user_id = '22222222-2222-2222-2222-222222222222' $$,
-  '42501', null, 'เปลี่ยน role ผ่านแอปไม่ได้ แม้เป็น admin');
-
 with removed as (delete from electricity_reports returning 1)
 select is(count(*)::int, 1, 'admin ลบรายงานที่เกิน 24 ชม. ได้') from removed;
 
@@ -243,6 +239,46 @@ set local role authenticated;
 
 with changed as (update join_requests set status = 'rejected' returning 1)
 select is(count(*)::int, 1, 'admin ปฏิเสธคำขอที่รออยู่ได้') from changed;
+
+-- ── จัดการสมาชิก ───────────────────────────────────────────────
+reset role;
+-- viewer อยู่โรงงาน B ด้วย ไว้ตรวจว่า admin ของ A แตะสมาชิกของ B ไม่ได้
+insert into factory_members (factory_id, user_id, role)
+values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '33333333-3333-3333-3333-333333333333', 'viewer');
+set local role authenticated;
+
+set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222"}';
+with changed as (update factory_members set role = 'admin' returning 1)
+select is(count(*)::int, 0, 'member ตั้งตัวเองเป็น admin ไม่ได้') from changed;
+with removed as (delete from factory_members returning 1)
+select is(count(*)::int, 0, 'member ถอดใครไม่ได้') from removed;
+
+set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111"}';
+select is(
+  (select count(*)::int from factory_members m join profiles p on p.id = m.user_id
+   where m.factory_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'),
+  4, 'admin เห็นสมาชิกทุกคนของโรงงานตัวเองพร้อมโปรไฟล์');
+select is(
+  (select count(*)::int from factory_members where factory_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'),
+  1, 'admin ของโรงงาน A เห็นแค่แถวของตัวเองในโรงงาน B');
+
+with changed as (update factory_members set role = 'viewer' where user_id = '11111111-1111-1111-1111-111111111111' returning 1)
+select is(count(*)::int, 0, 'admin เปลี่ยน role ตัวเองไม่ได้') from changed;
+with removed as (delete from factory_members where user_id = '11111111-1111-1111-1111-111111111111' returning 1)
+select is(count(*)::int, 0, 'admin ถอดตัวเองไม่ได้') from removed;
+select throws_ok(
+  $$ update factory_members set factory_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb' $$,
+  '42501', null, 'ย้ายสมาชิกไปโรงงานอื่นไม่ได้');
+
+with changed as (update factory_members set role = 'viewer' where user_id = '22222222-2222-2222-2222-222222222222' returning 1)
+select is(count(*)::int, 1, 'admin เปลี่ยน role ของสมาชิกคนอื่นได้') from changed;
+with removed as (delete from factory_members where user_id = '33333333-3333-3333-3333-333333333333' returning 1)
+select is(count(*)::int, 1, 'admin ถอดสมาชิกได้เฉพาะในโรงงานตัวเอง') from removed;
+
+set local request.jwt.claims = '{"sub": "33333333-3333-3333-3333-333333333333"}';
+select is_empty(
+  $$ select 1 from factory_members where factory_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa' $$,
+  'คนที่ถูกถอดไม่ได้อยู่ในโรงงานแล้ว');
 
 -- ── ยังไม่ login ────────────────────────────────────────────────
 set local role anon;
