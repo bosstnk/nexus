@@ -37,6 +37,7 @@ export default async function FactoryMembersPage({
           {members.map((member) => (
             <MemberCard
               key={member.user_id}
+              factoryId={factoryId}
               member={member}
               isMe={member.user_id === userId}
             />
