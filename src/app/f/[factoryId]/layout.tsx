@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import Sidebar from "@/components/layout/Sidebar";
 import { getUserName } from "@/features/auth/queries";
-import { getMembership } from "@/features/factories/queries";
+import FactorySwitcher from "@/features/factories/components/FactorySwitcher";
+import { getMembership, getMyFactories } from "@/features/factories/queries";
 import { countPendingRequests } from "@/features/members/queries";
 
 export default async function FactoryLayout({
@@ -13,6 +14,7 @@ export default async function FactoryLayout({
   if (!membership) notFound();
   const pendingCount =
     membership.role === "admin" ? await countPendingRequests(factoryId) : 0;
+  const factories = await getMyFactories();
   const userName = await getUserName();
 
   return (
@@ -25,7 +27,7 @@ export default async function FactoryLayout({
       />
       <div className="min-w-0 flex-1">
         <header className="border-b border-line bg-surface px-6 py-4">
-          <p className="text-body-1 font-medium">{membership.factories.name}</p>
+          <FactorySwitcher factoryId={factoryId} factories={factories} />
         </header>
         <main className="p-6">{children}</main>
       </div>

@@ -9,7 +9,7 @@ export async function getMembership(factoryId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("factory_members")
-    .select("role, factories(id, name)")
+    .select("role")
     .eq("factory_id", factoryId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -17,6 +17,19 @@ export async function getMembership(factoryId: string) {
   if (error?.code === "22P02") return null;
   if (error) throw error;
   return data;
+}
+
+export async function getMyFactories() {
+  const userId = await getUserId();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("factory_members")
+    .select("factories(id, name)")
+    .eq("user_id", userId)
+    .order("factories(name)");
+
+  if (error) throw error;
+  return data.map((membership) => membership.factories);
 }
 
 export async function getFirstFactoryId() {
